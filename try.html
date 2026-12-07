@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reggi &amp; Bea — Plum &amp; Cream Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Plum curtain, warm cream, and exact reference image ink tokens */
+      --plum-main: #5b3a70;
+      --plum-deep: #391f4a;
+      --plum-light: #754e8e;
+      --ent-heading: #6b557b;
+      --ent-role: #7c7a7a;
+      --ent-name: #525152;
+      --ink-purple: #6b557b;
+      --ink-purple-deep: #391f4a;
+      --ink-gray: #757375;
+      --ink-gray-strong: #525152;
+      --ink-gray-soft: #7c7a7a;
+      --cream: #fbf6eb;
+      --cream-warm: #f2e8d2;
+      --cream-trim: #dfd0ad;
+      --ease-curtain: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-flip: cubic-bezier(0.25, 0.85, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, var(--cream) 0%, var(--cream-warm) 100%);
+      color: var(--ink-gray);
+      font-family: 'Cinzel', Georgia, serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Full-screen viewport stage */
+    .curtain-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Full-screen post-curtain step container */
+    .reveal-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      padding: 10px 10px 64px;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.985);
+      transition: opacity 0.8s var(--ease-curtain) 0.2s, transform 0.85s var(--ease-curtain) 0.2s;
+    }
+
+    .curtain-stage.is-open .reveal-layer {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* Full-screen flip stage wrapper */
+    .book-spread {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      perspective: 2200px;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    .book-page {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(155deg, #f8f3e8 0%, #f1e8d6 100%);
+      border: 1px solid var(--cream-trim);
+      border-radius: 16px;
+      box-shadow:
+        inset 16px 0 28px -16px rgba(57, 31, 74, 0.2),
+        0 20px 50px rgba(57, 31, 74, 0.14);
+      padding: clamp(10px, 2.2vw, 22px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      transform-origin: center center;
+      transform-style: preserve-3d;
+      will-change: transform, box-shadow;
+      overflow: hidden;
+    }
+
+    /* Subtle spine crease highlight on left edge */
+    .book-page::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 18px;
+      border-radius: 16px 0 0 16px;
+      background: linear-gradient(
+        90deg,
+        rgba(57, 31, 74, 0.18) 0%,
+        rgba(251, 246, 235, 0.45) 45%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .step-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .step-view.is-active {
+      display: flex;
+    }
+
+    /* Vinyl page framed with borders.jpeg */
+    .vinyl-frame {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background: #f6f1e6;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(57, 31, 74, 0.08);
+    }
+
+    /* Slowest two-stage page flip transitions */
+    .book-page.flip-out-next {
+      pointer-events: none;
+      transition: transform 0.95s cubic-bezier(0.35, 0, 0.65, 0.55), box-shadow 0.95s ease;
+      transform: rotateY(-90deg) scale(0.985);
+      box-shadow: 0 28px 54px rgba(57, 31, 74, 0.22);
+    }
+
+    .book-page.flip-in-prep-next {
+      pointer-events: none;
+      transition: none;
+      transform: rotateY(90deg) scale(0.985);
+      box-shadow: 0 28px 54px rgba(57, 31, 74, 0.22);
+    }
+
+    .book-page.flip-in-go {
+      pointer-events: none;
+      transition: transform 1.25s var(--ease-flip), box-shadow 1.25s var(--ease-flip);
+      transform: rotateY(0deg) scale(1);
+      box-shadow:
+        inset 16px 0 28px -16px rgba(57, 31, 74, 0.2),
+        0 20px 50px rgba(57, 31, 74, 0.14);
+    }
+
+    .book-page.flip-out-prev {
+      pointer-events: none;
+      transition: transform 0.95s cubic-bezier(0.35, 0, 0.65, 0.55), box-shadow 0.95s ease;
+      transform: rotateY(90deg) scale(0.985);
+      box-shadow: 0 28px 54px rgba(57, 31, 74, 0.22);
+    }
+
+    .book-page.flip-in-prep-prev {
+      pointer-events: none;
+      transition: none;
+      transform: rotateY(-90deg) scale(0.985);
+      box-shadow: 0 28px 54px rgba(57, 31, 74, 0.22);
+    }
+
+    /* Step 1: Rotating Vinyl Record */
+    .vinyl-center {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 16px;
+    }
+
+    .vinyl-disc {
+      position: relative;
+      width: clamp(220px, 34vh, 330px);
+      aspect-ratio: 1 / 1;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #160b22 0px,
+          #160b22 3px,
+          #26143b 4px,
+          #190d28 6px
+        );
+      border: 4px solid var(--cream);
+      box-shadow:
+        0 20px 44px rgba(57, 31, 74, 0.26),
+        0 0 0 1px rgba(91, 58, 112, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: vinyl-spin 7s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc::before {
+      content: "";
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      border: 1px solid rgba(251, 246, 235, 0.14);
+      pointer-events: none;
+    }
+
+    .curtain-stage.is-open .step-view[data-step="1"].is-active .vinyl-disc {
+      animation-play-state: running;
+    }
+
+    .curtain-stage.is-open .step-view[data-step="1"].is-active .vinyl-disc.paused {
+      animation-play-state: paused;
+    }
+
+    .vinyl-label {
+      width: 39%;
+      height: 39%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, var(--plum-light) 0%, var(--plum-main) 68%, var(--plum-deep) 100%);
+      border: 2px solid var(--cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--cream);
+      gap: 2px;
+      padding: 6px;
+    }
+
+    .vinyl-label-main {
+      font-size: clamp(13px, 2.4vw, 17px);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1.1;
+    }
+
+    .vinyl-label-sub {
+      font-size: clamp(8px, 1.4vw, 10px);
+      letter-spacing: 0.18em;
+      color: var(--cream-warm);
+    }
+
+    .vinyl-spindle {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 2px solid var(--plum-deep);
+      margin-top: 2px;
+    }
+
+    @keyframes vinyl-spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .step-caption {
+      font-size: clamp(14px, 2.5vw, 19px);
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-purple);
+    }
+
+    /* Full-Screen Stationery Card Frame */
+    .invite-sheet {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background: #f6f1e6;
+      border-radius: 12px;
+      padding: clamp(22px, 3.6vh, 40px) clamp(18px, 3.6vw, 54px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(5px, 1.05vh, 11px);
+      color: var(--ink-gray);
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(57, 31, 74, 0.08);
+    }
+
+    .invite-sheet.entourage-sheet {
+      padding: clamp(18px, 2.6vh, 30px) clamp(20px, 3.8vw, 48px);
+      gap: clamp(3px, 0.65vh, 7px);
+    }
+
+    .invite-sheet.details-sheet {
+      padding: clamp(18px, 2.6vh, 30px) clamp(20px, 3.8vw, 48px);
+      gap: clamp(5px, 0.9vh, 10px);
+    }
+
+    .invite-sheet.attire-sheet,
+    .invite-sheet.rsvp-sheet {
+      padding: clamp(22px, 3.6vh, 42px) clamp(18px, 3.6vw, 54px);
+      gap: clamp(8px, 1.4vh, 16px);
+    }
+
+    .invite-sheet.closing-sheet {
+      padding: clamp(24px, 4vh, 48px);
+      gap: clamp(14px, 2.4vh, 26px);
+    }
+
+    /* Full-bleed filigree & double-rule border overlay from borders.jpeg */
+    .card-border-overlay {
+      position: absolute;
+      inset: 4px;
+      width: calc(100% - 8px);
+      height: calc(100% - 8px);
+      object-fit: fill;
+      border-radius: 10px;
+      mix-blend-mode: multiply;
+      opacity: 0.92;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card-border-overlay.is-hidden {
+      display: none;
+    }
+
+    .invite-crest {
+      position: relative;
+      z-index: 2;
+      width: clamp(48px, 7.5vh, 72px);
+      height: clamp(48px, 7.5vh, 72px);
+      border-radius: 50%;
+      border: 1.5px solid rgba(82, 81, 82, 0.65);
+      background: rgba(246, 241, 230, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 2px;
+      flex-shrink: 0;
+    }
+
+    .entourage-sheet .invite-crest {
+      width: clamp(40px, 6vh, 56px);
+      height: clamp(40px, 6vh, 56px);
+    }
+
+    .closing-sheet .invite-crest {
+      width: clamp(118px, 20vh, 184px);
+      height: clamp(118px, 20vh, 184px);
+      border: 2px solid rgba(107, 85, 123, 0.55);
+      box-shadow: 0 12px 26px rgba(57, 31, 74, 0.12);
+      margin-bottom: 0;
+    }
+
+    .invite-crest-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .invite-crest-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(18px, 3vh, 24px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: var(--ent-name);
+    }
+
+    .closing-sheet .invite-crest-fallback {
+      font-size: clamp(44px, 7.5vh, 68px);
+      color: var(--ink-purple);
+    }
+
+    .invite-crest.use-fallback .invite-crest-img {
+      display: none;
+    }
+
+    .invite-crest.use-fallback .invite-crest-fallback {
+      display: flex;
+    }
+
+    /* Smooth fade + gentle upward float reveal */
+    .type-line {
+      position: relative;
+      z-index: 2;
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(10px);
+      will-change: transform, opacity;
+    }
+
+    .step-view.is-typing .type-line {
+      animation: smooth-float-reveal var(--type-dur, 1.05s) var(--ease-smooth) var(--type-delay, 0s) forwards;
+    }
+
+    @keyframes smooth-float-reveal {
+      0% {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Page 2 Typography */
+    .invite-eyebrow {
+      --type-delay: 0.15s;
+      --type-dur: 1.0s;
+      font-size: clamp(9px, 1.4vh, 12px);
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-gray-soft);
+    }
+
+    .invite-couple {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.04;
+      margin: 4px 0;
+      gap: 2px;
+    }
+
+    .invite-name.reggi {
+      --type-delay: 0.55s;
+      --type-dur: 1.05s;
+      font-size: clamp(32px, 6.2vh, 56px);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-purple);
+    }
+
+    .invite-amp {
+      --type-delay: 0.95s;
+      --type-dur: 0.85s;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(22px, 4.2vh, 38px);
+      line-height: 0.94;
+      color: var(--ink-gray-soft);
+      margin: 2px 0;
+    }
+
+    .invite-name.bea {
+      --type-delay: 1.3s;
+      --type-dur: 1.05s;
+      font-size: clamp(32px, 6.2vh, 56px);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-purple);
+    }
+
+    .invite-request-group {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .invite-request-1 {
+      --type-delay: 1.75s;
+      --type-dur: 1.0s;
+      font-size: clamp(8.5px, 1.35vh, 11.5px);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1.45;
+      color: var(--ink-gray);
+    }
+
+    .invite-request-2 {
+      --type-delay: 2.15s;
+      --type-dur: 1.0s;
+      font-size: clamp(8.5px, 1.35vh, 11.5px);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1.45;
+      color: var(--ink-gray);
+    }
+
+    .invite-date-block {
+      position: relative;
+      z-index: 2;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .invite-date {
+      --type-delay: 2.6s;
+      --type-dur: 1.05s;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(24px, 4.6vh, 40px);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-purple);
+      line-height: 1.1;
+    }
+
+    .invite-day {
+      --type-delay: 3.0s;
+      --type-dur: 0.95s;
+      font-size: clamp(10.5px, 1.65vh, 14px);
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--ink-purple);
+    }
+
+    .invite-venue-block {
+      position: relative;
+      z-index: 2;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: clamp(9px, 1.4vh, 12px);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1.45;
+      color: var(--ink-gray);
+    }
+
+    .invite-time {
+      --type-delay: 3.45s;
+      --type-dur: 1.0s;
+      font-weight: 600;
+      color: var(--ink-purple);
+    }
+
+    .invite-church {
+      --type-delay: 3.85s;
+      --type-dur: 1.0s;
+      font-weight: 600;
+      color: var(--ink-purple);
+    }
+
+    .invite-reception-block {
+      position: relative;
+      z-index: 2;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: clamp(8.5px, 1.35vh, 11.5px);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1.45;
+      color: var(--ink-gray-soft);
+    }
+
+    .invite-reception-label {
+      --type-delay: 4.3s;
+      --type-dur: 0.95s;
+    }
+
+    .invite-reception-place {
+      --type-delay: 4.65s;
+      --type-dur: 0.95s;
+      font-weight: 600;
+      color: var(--ink-purple);
+    }
+
+    /* Page 3: The Entourage Layout & Exact Reference Typography Colors */
+    .entourage-title {
+      --type-delay: 0.15s;
+      --type-dur: 1.0s;
+      font-size: clamp(18px, 3.2vh, 28px);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ent-heading);
+      margin-bottom: 2px;
+    }
+
+    .ent-grid {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 820px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2px, 0.5vh, 6px) clamp(16px, 4vw, 44px);
+      align-items: start;
+    }
+
+    .ent-col-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .ent-col-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .ent-role-sm {
+      font-size: clamp(7.5px, 1.15vh, 10px);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ent-role);
+      margin-bottom: 1px;
+    }
+
+    .ent-role-lg {
+      font-size: clamp(11.5px, 1.9vh, 17px);
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ent-role);
+      margin-top: 2px;
+      margin-bottom: 1px;
+    }
+
+    .ent-name {
+      font-size: clamp(7.5px, 1.15vh, 10px);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      line-height: 1.35;
+      color: var(--ent-name);
+    }
+
+    .ent-center-block {
+      position: relative;
+      z-index: 2;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .ent-row-1 { --type-delay: 0.55s; --type-dur: 0.9s; }
+    .ent-row-2 { --type-delay: 0.85s; --type-dur: 0.9s; }
+    .ent-row-3 { --type-delay: 1.15s; --type-dur: 0.9s; }
+    .ent-row-4 { --type-delay: 1.55s; --type-dur: 0.9s; }
+    .ent-row-5 { --type-delay: 1.85s; --type-dur: 0.9s; }
+    .ent-row-6 { --type-delay: 2.15s; --type-dur: 0.9s; }
+    .ent-row-7 { --type-delay: 2.45s; --type-dur: 0.9s; }
+    .ent-row-8 { --type-delay: 2.75s; --type-dur: 0.9s; }
+    .ent-row-9 { --type-delay: 3.05s; --type-dur: 0.9s; }
+    .ent-row-10 { --type-delay: 3.45s; --type-dur: 0.9s; }
+    .ent-row-11 { --type-delay: 3.75s; --type-dur: 0.9s; }
+    .ent-row-12 { --type-delay: 4.15s; --type-dur: 0.9s; }
+    .ent-row-13 { --type-delay: 4.45s; --type-dur: 0.9s; }
+    .ent-row-14 { --type-delay: 4.75s; --type-dur: 0.9s; }
+    .ent-row-15 { --type-delay: 5.05s; --type-dur: 0.9s; }
+    .ent-row-16 { --type-delay: 5.35s; --type-dur: 0.9s; }
+    .ent-row-17 { --type-delay: 5.75s; --type-dur: 0.9s; }
+    .ent-row-18 { --type-delay: 6.05s; --type-dur: 0.9s; }
+    .ent-row-19 { --type-delay: 6.45s; --type-dur: 0.9s; }
+    .ent-row-20 { --type-delay: 6.75s; --type-dur: 0.9s; }
+
+    /* Page 4: Finer Details Layout & Exact Reference Typography Colors */
+    .details-eyebrow {
+      --type-delay: 0.15s;
+      --type-dur: 0.95s;
+      font-size: clamp(8.5px, 1.3vh, 11.5px);
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-gray-soft);
+    }
+
+    .details-title {
+      --type-delay: 0.5s;
+      --type-dur: 1.0s;
+      font-size: clamp(20px, 3.6vh, 32px);
+      font-weight: 500;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-purple);
+      margin-bottom: 2px;
+    }
+
+    .venue-row {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(12px, 3vw, 32px);
+      align-items: center;
+    }
+
+    .venue-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+
+    .venue-label {
+      font-size: clamp(9px, 1.35vh, 12px);
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-gray-soft);
+    }
+
+    .venue-name {
+      font-size: clamp(10px, 1.6vh, 14px);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.32;
+      color: var(--ink-gray-strong);
+    }
+
+    .venue-addr {
+      font-size: clamp(7.5px, 1.1vh, 10px);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.35;
+      color: var(--ink-gray);
+    }
+
+    .venue-photo-card {
+      position: relative;
+      width: 100%;
+      max-width: 290px;
+      justify-self: center;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(107, 85, 123, 0.28);
+      background: #ebe2d0;
+      box-shadow: 0 8px 18px rgba(57, 31, 74, 0.12);
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+
+    .step-view[data-step="4"].is-typing .venue-photo-card.ceremony-photo {
+      animation: photo-fade-in 0.95s var(--ease-smooth) 0.9s forwards;
+    }
+
+    .step-view[data-step="4"].is-typing .venue-photo-card.reception-photo {
+      animation: photo-fade-in 0.95s var(--ease-smooth) 2.55s forwards;
+    }
+
+    @keyframes photo-fade-in {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .venue-photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .venue-photo-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-purple);
+      text-align: center;
+    }
+
+    .venue-photo-card.use-fallback img {
+      display: none;
+    }
+
+    .venue-photo-card.use-fallback .venue-photo-fallback {
+      display: flex;
+    }
+
+    .details-notes {
+      position: relative;
+      z-index: 2;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: clamp(7.5px, 1.15vh, 10.5px);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.42;
+      color: var(--ink-gray);
+    }
+
+    .details-highlight {
+      font-weight: 600;
+      color: var(--ink-gray-strong);
+    }
+
+    .details-note-dinner {
+      margin-top: 3px;
+      font-weight: 500;
+      color: var(--ink-gray);
+    }
+
+    .det-1 { --type-delay: 0.9s; --type-dur: 0.9s; }
+    .det-2 { --type-delay: 1.2s; --type-dur: 0.9s; }
+    .det-3 { --type-delay: 1.5s; --type-dur: 0.9s; }
+    .det-4 { --type-delay: 1.8s; --type-dur: 0.9s; }
+    .det-5 { --type-delay: 2.05s; --type-dur: 0.9s; }
+
+    .det-6 { --type-delay: 2.55s; --type-dur: 0.9s; }
+    .det-7 { --type-delay: 2.85s; --type-dur: 0.9s; }
+    .det-8 { --type-delay: 3.15s; --type-dur: 0.9s; }
+    .det-9 { --type-delay: 3.45s; --type-dur: 0.9s; }
+    .det-10 { --type-delay: 3.7s; --type-dur: 0.9s; }
+
+    .det-11 { --type-delay: 4.15s; --type-dur: 0.95s; }
+    .det-12 { --type-delay: 4.5s; --type-dur: 0.95s; }
+    .det-13 { --type-delay: 4.85s; --type-dur: 0.95s; }
+    .det-14 { --type-delay: 5.2s; --type-dur: 0.95s; }
+    .det-15 { --type-delay: 5.55s; --type-dur: 0.95s; }
+
+    /* Page 5: Attire Guide & Unplugged Ceremony */
+    .attire-eyebrow {
+      --type-delay: 0.15s;
+      --type-dur: 0.95s;
+      font-size: clamp(8.5px, 1.3vh, 11.5px);
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-gray-soft);
+    }
+
+    .attire-heading {
+      --type-delay: 0.5s;
+      --type-dur: 1.0s;
+      font-size: clamp(20px, 3.6vh, 32px);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-purple);
+    }
+
+    .attire-intro {
+      --type-delay: 0.85s;
+      --type-dur: 0.95s;
+      max-width: 580px;
+      font-size: clamp(8px, 1.25vh, 11px);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1.5;
+      color: var(--ink-gray);
+    }
+
+    .swatch-strip {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: clamp(3px, 0.8vw, 12px);
+      align-items: start;
+      justify-items: center;
+      margin: 2px 0;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .step-view[data-step="5"].is-typing .swatch-strip {
+      animation: smooth-float-reveal 1.0s var(--ease-smooth) 1.25s forwards;
+    }
+
+    .swatch-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .swatch-circle {
+      width: clamp(28px, 5.2vh, 52px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.28),
+        inset 0 -3px 7px rgba(28, 12, 39, 0.28),
+        0 6px 14px rgba(57, 31, 74, 0.14);
+      border: 1px solid rgba(82, 81, 82, 0.22);
+      flex-shrink: 0;
+    }
+
+    .swatch-label {
+      width: 100%;
+      font-size: clamp(5.4px, 0.86vw, 7.6px);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1.28;
+      color: var(--ink-gray);
+      text-align: center;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .attire-dress-block {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: clamp(9px, 1.4vh, 12px);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-gray);
+    }
+
+    .attire-value {
+      font-weight: 600;
+      color: var(--ink-gray-strong);
+    }
+
+    .attire-dress-1 { --type-delay: 1.75s; --type-dur: 0.95s; }
+    .attire-dress-2 { --type-delay: 2.05s; --type-dur: 0.95s; }
+
+    .unplugged-block {
+      position: relative;
+      z-index: 2;
+      margin-top: 4px;
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .unplugged-heading {
+      --type-delay: 2.45s;
+      --type-dur: 1.0s;
+      font-size: clamp(16px, 2.8vh, 24px);
+      font-weight: 500;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-purple);
+      margin-bottom: 2px;
+    }
+
+    .unplugged-line {
+      font-size: clamp(7.8px, 1.2vh, 10.5px);
+      font-weight: 500;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      line-height: 1.48;
+      color: var(--ink-gray);
+    }
+
+    .unp-1 { --type-delay: 2.85s; --type-dur: 0.95s; }
+    .unp-2 { --type-delay: 3.15s; --type-dur: 0.95s; }
+    .unp-3 { --type-delay: 3.45s; --type-dur: 0.95s; }
+    .unp-4 { --type-delay: 3.75s; --type-dur: 0.95s; }
+
+    /* Page 6: RSVP */
+    .rsvp-eyebrow {
+      --type-delay: 0.15s;
+      --type-dur: 0.95s;
+      font-size: clamp(8.5px, 1.3vh, 11.5px);
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-gray-soft);
+    }
+
+    .rsvp-heading {
+      --type-delay: 0.5s;
+      --type-dur: 1.05s;
+      font-size: clamp(24px, 4.4vh, 40px);
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-purple);
+      margin: 2px 0;
+    }
+
+    .rsvp-confirm-group {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rsvp-confirm-label {
+      --type-delay: 0.95s;
+      --type-dur: 0.95s;
+      font-size: clamp(8.5px, 1.35vh, 11.5px);
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-gray);
+    }
+
+    .rsvp-channel {
+      font-weight: 600;
+      color: var(--ink-gray-strong);
+    }
+
+    .rsvp-contacts {
+      --type-delay: 1.3s;
+      --type-dur: 1.05s;
+      font-size: clamp(10.5px, 1.7vh, 14.5px);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-gray-strong);
+    }
+
+    .rsvp-note-group {
+      position: relative;
+      z-index: 2;
+      margin-top: 6px;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rsvp-note-line {
+      font-size: clamp(8px, 1.25vh, 11px);
+      font-weight: 500;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      line-height: 1.5;
+      color: var(--ink-gray);
+    }
+
+    .rsvp-n1 { --type-delay: 1.75s; --type-dur: 0.95s; }
+    .rsvp-n2 { --type-delay: 2.05s; --type-dur: 0.95s; }
+    .rsvp-n3 { --type-delay: 2.35s; --type-dur: 0.95s; }
+    .rsvp-n4 { --type-delay: 2.65s; --type-dur: 0.95s; }
+
+    /* Page 7: Closing Monogram & Date */
+    .closing-date {
+      --type-delay: 0.55s;
+      --type-dur: 1.05s;
+      font-size: clamp(22px, 3.8vh, 36px);
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      color: var(--ink-purple);
+      line-height: 1.2;
+    }
+
+    /* Aligned Navigation Row */
+    .step-nav {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Left and Right Plum Velvet Curtains */
+    .curtain-panel {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(251, 246, 235, 0.045) 0px,
+          rgba(251, 246, 235, 0.01) 14px,
+          rgba(28, 12, 39, 0.42) 28px,
+          rgba(117, 78, 142, 0.2) 44px
+        ),
+        linear-gradient(180deg, var(--plum-light) 0%, var(--plum-main) 52%, var(--plum-deep) 100%);
+      box-shadow: inset 0 0 80px rgba(28, 12, 39, 0.65);
+      transition: transform 1.25s var(--ease-curtain), opacity 0.9s ease 0.25s;
+      z-index: 3;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .curtain-left {
+      left: 0;
+      border-right: 2px solid rgba(251, 246, 235, 0.45);
+      transform: translateX(0);
+    }
+
+    .curtain-right {
+      right: 0;
+      border-left: 2px solid rgba(251, 246, 235, 0.45);
+      transform: translateX(0);
+    }
+
+    .curtain-stage.is-open .curtain-left {
+      transform: translateX(-102%);
+      opacity: 0;
+    }
+
+    .curtain-stage.is-open .curtain-right {
+      transform: translateX(102%);
+      opacity: 0;
+    }
+
+    /* Exact Center Wax Seal Trigger */
+    .seal-button {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      border: 2px solid var(--cream);
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--cream) 72%, var(--cream-warm) 100%);
+      box-shadow:
+        0 16px 36px rgba(28, 12, 39, 0.55),
+        0 0 0 6px rgba(251, 246, 235, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.55s var(--ease-curtain), opacity 0.45s ease;
+    }
+
+    .seal-button:hover {
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+
+    .seal-button:focus-visible {
+      outline: 2px solid var(--cream);
+      outline-offset: 5px;
+    }
+
+    .seal-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .seal-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ink-purple-deep);
+    }
+
+    .seal-button.use-fallback .seal-img {
+      display: none;
+    }
+
+    .seal-button.use-fallback .seal-fallback {
+      display: flex;
+    }
+
+    .curtain-stage.is-open .seal-button {
+      transform: translate(-50%, -50%) scale(0.75) rotate(-18deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Uniform Pill Buttons */
+    .control-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 92px;
+      height: 34px;
+      line-height: 1;
+      vertical-align: middle;
+      background: var(--plum-main);
+      color: var(--cream);
+      border: 1px solid var(--cream-trim);
+      border-radius: 999px;
+      padding: 0 18px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(57, 31, 74, 0.2);
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .control-pill:hover {
+      background: var(--plum-deep);
+      transform: translateY(-1px);
+    }
+
+    .control-pill.light {
+      background: var(--cream);
+      color: var(--ink-gray-strong);
+      border-color: rgba(82, 81, 82, 0.28);
+    }
+
+    .control-pill.light:hover {
+      background: var(--cream-warm);
+    }
+
+    /* Centered Bottom Controls Bar */
+    .bottom-controls {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 6;
+      width: max-content;
+      max-width: calc(100% - 24px);
+      display: inline-flex;
+      gap: 10px;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease 0.45s, transform 0.5s var(--ease-curtain) 0.45s;
+    }
+
+    .curtain-stage.is-open .bottom-controls {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="curtain-stage" id="curtain-stage">
+    <div class="curtain-panel curtain-left" aria-hidden="true"></div>
+    <div class="curtain-panel curtain-right" aria-hidden="true"></div>
+
+    <div class="reveal-layer" id="reveal-layer">
+      <div class="book-spread">
+        <div class="book-page" id="book-page">
+          <!-- Page 1: Vinyl Record -->
+          <section class="step-view is-active" data-step="1" aria-label="Vinyl Music Page">
+            <div class="vinyl-frame">
+              <img src="borders.jpeg" alt="" aria-hidden="true" class="card-border-overlay" />
+
+              <div class="vinyl-center">
+                <div class="vinyl-disc" id="vinyl-disc" aria-label="Rotating vinyl record">
+                  <div class="vinyl-label">
+                    <div class="vinyl-label-main">R &amp; B</div>
+                    <div class="vinyl-label-sub">SIDE A</div>
+                    <div class="vinyl-spindle"></div>
+                  </div>
+                </div>
+                <p class="step-caption">But first, some music</p>
+              </div>
+            </div>
+            <div class="step-nav">
+              <button type="button" class="control-pill" id="next-page-1-btn">Next</button>
+            </div>
+          </section>
+
+          <!-- Page 2: Reggi & Bea Invitation -->
+          <section class="step-view" data-step="2" aria-label="Reggi and Bea Wedding Invitation">
+            <div class="invite-sheet">
+              <img src="borders.jpeg" alt="" aria-hidden="true" class="card-border-overlay" />
+
+              <div class="invite-crest" aria-label="RB Monogram">
+                <img src="rb.jpg" alt="RB Monogram" class="invite-crest-img" />
+                <span class="invite-crest-fallback">RB</span>
+              </div>
+              <p class="type-line invite-eyebrow">Together with our families, we,</p>
+              <div class="invite-couple">
+                <div class="type-line invite-name reggi">REGGI</div>
+                <div class="type-line invite-amp">&amp;</div>
+                <div class="type-line invite-name bea">BEA</div>
+              </div>
+              <div class="invite-request-group">
+                <p class="type-line invite-request-1">Request the pleasure of your company</p>
+                <p class="type-line invite-request-2">as we celebrate our marriage</p>
+              </div>
+              <div class="invite-date-block">
+                <div class="type-line invite-date">February 23, 2027</div>
+                <div class="type-line invite-day">Tuesday</div>
+              </div>
+              <div class="invite-venue-block">
+                <div class="type-line invite-time">Four O'Clock in the Afternoon</div>
+                <div class="type-line invite-church">Iglesia Ni Cristo | Locale of Paco</div>
+              </div>
+              <div class="invite-reception-block">
+                <div class="type-line invite-reception-label">Reception follows at</div>
+                <div class="type-line invite-reception-place">Patio De Manila</div>
+              </div>
+            </div>
+            <div class="step-nav">
+              <button type="button" class="control-pill light" id="back-page-2-btn">Back</button>
+              <button type="button" class="control-pill" id="next-page-2-btn">Next</button>
+            </div>
+          </section>
+
+          <!-- Page 3: The Entourage -->
+          <section class="step-view" data-step="3" aria-label="The Entourage">
+            <div class="invite-sheet entourage-sheet">
+              <img src="borders.jpeg" alt="" aria-hidden="true" class="card-border-overlay" />
+
+              <div class="invite-crest" aria-label="RB Monogram">
+                <img src="rb.jpg" alt="RB Monogram" class="invite-crest-img" />
+                <span class="invite-crest-fallback">RB</span>
+              </div>
+
+              <h2 class="type-line entourage-title">THE ENTOURAGE</h2>
+
+              <!-- Parents -->
+              <div class="ent-grid">
+                <div class="ent-col-right">
+                  <div class="type-line ent-role-sm ent-row-1">PARENTS OF THE GROOM</div>
+                  <div class="type-line ent-name ent-row-2">MR. GERRY B. BARCELLANO</div>
+                  <div class="type-line ent-name ent-row-3">MRS. GIGI S. BARCELLANO</div>
+                </div>
+                <div class="ent-col-left">
+                  <div class="type-line ent-role-sm ent-row-1">PARENTS OF THE BRIDE</div>
+                  <div class="type-line ent-name ent-row-2">MR. RONALD P. AGUILAR</div>
+                  <div class="type-line ent-name ent-row-3">MRS. EILEEN T. AGUILAR</div>
+                </div>
+              </div>
+
+              <!-- Principal Sponsors -->
+              <div class="ent-grid">
+                <div class="ent-col-right">
+                  <div class="type-line ent-role-lg ent-row-4">PRINCIPAL</div>
+                  <div class="type-line ent-name ent-row-5">BRO. GERARDO SALANGSANG</div>
+                  <div class="type-line ent-name ent-row-6">BRO. ALEXANDER PEDROSA</div>
+                  <div class="type-line ent-name ent-row-7">BRO. RODELRICK SINTACO</div>
+                  <div class="type-line ent-name ent-row-8">BRO. GARRY MURILLO</div>
+                  <div class="type-line ent-name ent-row-9">BRO. ROMEO MANANSALA</div>
+                </div>
+                <div class="ent-col-left">
+                  <div class="type-line ent-role-lg ent-row-4">SPONSORS</div>
+                  <div class="type-line ent-name ent-row-5">SIS. JOY TAGUBILIN</div>
+                  <div class="type-line ent-name ent-row-6">SIS. JANE BAQUIR</div>
+                  <div class="type-line ent-name ent-row-7">SIS. ALMEDA HERNANDEZ</div>
+                  <div class="type-line ent-name ent-row-8">SIS. LORETA CO</div>
+                  <div class="type-line ent-name ent-row-9">SIS. RAQUEL GALANG</div>
+                </div>
+              </div>
+
+              <!-- Best Man & Maid of Honor -->
+              <div class="ent-grid">
+                <div class="ent-col-right">
+                  <div class="type-line ent-role-lg ent-row-10">BEST MAN</div>
+                  <div class="type-line ent-name ent-row-11">RENIEL BARCELLANO</div>
+                </div>
+                <div class="ent-col-left">
+                  <div class="type-line ent-role-lg ent-row-10">MAID OF HONOR</div>
+                  <div class="type-line ent-name ent-row-11">PATRISHA DOMINIQUE AGUILAR</div>
+                </div>
+              </div>
+
+              <!-- Groomsmen & Bridesmaids -->
+              <div class="ent-grid">
+                <div class="ent-col-right">
+                  <div class="type-line ent-role-lg ent-row-12">GROOMSMEN</div>
+                  <div class="type-line ent-name ent-row-13">ALBEN JOHN BARCELLANO</div>
+                  <div class="type-line ent-name ent-row-14">RESTY BARCELLANO</div>
+                  <div class="type-line ent-name ent-row-15">JANN CEZAR LUNAS</div>
+                  <div class="type-line ent-name ent-row-16">SEDRIC PINEDA</div>
+                </div>
+                <div class="ent-col-left">
+                  <div class="type-line ent-role-lg ent-row-12">BRIDESMAIDS</div>
+                  <div class="type-line ent-name ent-row-13">JANNIE LIM</div>
+                  <div class="type-line ent-name ent-row-14">KIMI ALIKA RANGEL</div>
+                  <div class="type-line ent-name ent-row-15">AYESA AGUILAR</div>
+                  <div class="type-line ent-name ent-row-16">CHELSEA SHAYNE AGUILAR</div>
+                </div>
+              </div>
+
+              <!-- Ring Bearer & Flower Girl -->
+              <div class="ent-grid">
+                <div class="ent-col-right">
+                  <div class="type-line ent-role-lg ent-row-17">RING BEARER</div>
+                  <div class="type-line ent-name ent-row-18">LUCAS JOSEPH ELLIS RAZO</div>
+                </div>
+                <div class="ent-col-left">
+                  <div class="type-line ent-role-lg ent-row-17">FLOWER GIRL</div>
+                  <div class="type-line ent-name ent-row-18">REENA CASSIE ROBLES</div>
+                </div>
+              </div>
+
+              <!-- Officiating Minister -->
+              <div class="ent-center-block">
+                <div class="type-line ent-role-sm ent-row-19">OFFICIATING MINISTER</div>
+                <div class="type-line ent-name ent-row-20">BRO. ARNEL A. TUMANAN</div>
+              </div>
+            </div>
+
+            <div class="step-nav">
+              <button type="button" class="control-pill light" id="back-page-3-btn">Back</button>
+              <button type="button" class="control-pill" id="next-page-3-btn">Next</button>
+            </div>
+          </section>
+
+          <!-- Page 4: Finer Details -->
+          <section class="step-view" data-step="4" aria-label="Finer Details">
+            <div class="invite-sheet details-sheet">
+              <img src="borders.jpeg" alt="" aria-hidden="true" class="card-border-overlay" />
+
+              <p class="type-line details-eyebrow">BARCELLANO — AGUILAR NUPTIALS</p>
+              <h2 class="type-line details-title">FINER DETAILS</h2>
+
+              <!-- Row 1: Ceremony Text (Left) + ceremony.jpeg (Right) -->
+              <div class="venue-row">
+                <div class="venue-text">
+                  <div class="type-line venue-label det-1">CEREMONY</div>
+                  <div class="type-line venue-name det-2">IGLESIA NI CRISTO</div>
+                  <div class="type-line venue-name det-3">LOCALE OF PACO</div>
+                  <div class="type-line venue-addr det-4">1630 SAN MARCELINO ST, MALATE,</div>
+                  <div class="type-line venue-addr det-5">MANILA, 1004 METRO MANILA</div>
+                </div>
+                <div class="venue-photo-card ceremony-photo">
+                  <img src="ceremony.jpeg" alt="Iglesia Ni Cristo Locale of Paco" class="venue-img" />
+                  <span class="venue-photo-fallback">ceremony.jpeg</span>
+                </div>
+              </div>
+
+              <!-- Row 2: reception.jpeg (Left) + Reception Text (Right) -->
+              <div class="venue-row">
+                <div class="venue-photo-card reception-photo">
+                  <img src="reception.jpeg" alt="Patio De Manila" class="venue-img" />
+                  <span class="venue-photo-fallback">reception.jpeg</span>
+                </div>
+                <div class="venue-text">
+                  <div class="type-line venue-label det-6">RECEPTION</div>
+                  <div class="type-line venue-name det-7">PATIO DE MANILA</div>
+                  <div class="type-line venue-addr det-8">BAYPARK, ROXAS BOULEVARD EAST</div>
+                  <div class="type-line venue-addr det-9">SERVICE ROAD, MALATE, MANILA,</div>
+                  <div class="type-line venue-addr det-10">METRO MANILA</div>
+                </div>
+              </div>
+
+              <!-- Bottom Schedule Notes -->
+              <div class="details-notes">
+                <p class="type-line det-11">TO ENSURE THAT ALL GUESTS ARE COMFORTABLY SEATED</p>
+                <p class="type-line det-12">BEFORE THE CEREMONY BEGINS, WE KINDLY ASK THAT YOU</p>
+                <p class="type-line det-13">ARRIVE AT THE LOCALE BY <span class="details-highlight">3:30 PM</span>. THE WEDDING WILL</p>
+                <p class="type-line det-14">PROMPTLY COMMENCE AT <span class="details-highlight">4:00 PM</span>.</p>
+                <p class="type-line details-note-dinner det-15">DINNER AND RECEPTION TO FOLLOW AT 6:00 PM.</p>
+              </div>
+            </div>
+
+            <div class="step-nav">
+              <button type="button" class="control-pill light" id="back-page-4-btn">Back</button>
+              <button type="button" class="control-pill" id="next-page-4-btn">Next</button>
+            </div>
+          </section>
+
+          <!-- Page 5: Attire Guide & Unplugged Ceremony -->
+          <section class="step-view" data-step="5" aria-label="Attire Guide and Unplugged Ceremony">
+            <div class="invite-sheet attire-sheet">
+              <img src="borders.jpeg" alt="" aria-hidden="true" class="card-border-overlay" />
+
+              <p class="type-line attire-eyebrow">BARCELLANO — AGUILAR NUPTIALS</p>
+              <h2 class="type-line attire-heading">ATTIRE GUIDE</h2>
+              <p class="type-line attire-intro">WE WOULD LOVE TO SEE YOU IN YOUR BEST ATTIRE THAT SUITS IN OUR COLOR MOTIF.</p>
+
+              <div class="swatch-strip" aria-label="Color motif swatches">
+                <div class="swatch-item">
+                  <span class="swatch-circle" style="background: radial-gradient(circle at 35% 30%, #5b2578, #39124e);"></span>
+                  <span class="swatch-label">DEEP VIOLET<br />FOR ALL</span>
+                </div>
+                <div class="swatch-item">
+                  <span class="swatch-circle" style="background: radial-gradient(circle at 35% 30%, #7d4a9c, #572b72);"></span>
+                  <span class="swatch-label">ROYAL PURPLE<br />PRINCIPAL</span>
+                </div>
+                <div class="swatch-item">
+                  <span class="swatch-circle" style="background: radial-gradient(circle at 35% 30%, #a277be, #7c5198);"></span>
+                  <span class="swatch-label">LAVENDER<br />PARENTS</span>
+                </div>
+                <div class="swatch-item">
+                  <span class="swatch-circle" style="background: radial-gradient(circle at 35% 30%, #c8a7dc, #a47ec0);"></span>
+                  <span class="swatch-label">SOFT LILAC<br />ENTOURAGE</span>
+                </div>
+                <div class="swatch-item">
+                  <span class="swatch-circle" style="background: radial-gradient(circle at 35% 30%, #e4d4ee, #c5aed6);"></span>
+                  <span class="swatch-label">MISTY MAUVE<br />GUESTS</span>
+                </div>
+                <div class="swatch-item">
+                  <span class="swatch-circle" style="background: radial-gradient(circle at 35% 30%, #f5efe3, #e6dcc8);"></span>
+                  <span class="swatch-label">CREAM<br />ATTIRE</span>
+                </div>
+                <div class="swatch-item">
+                  <span class="swatch-circle" style="background: radial-gradient(circle at 35% 30%, #eddcc3, #d6be9c);"></span>
+                  <span class="swatch-label">CHAMPAGNE<br />ACCENTS</span>
+                </div>
+                <div class="swatch-item">
+                  <span class="swatch-circle" style="background: radial-gradient(circle at 35% 30%, #ffffff, #dcdad6);"></span>
+                  <span class="swatch-label">SILVER<br />DETAILS</span>
+                </div>
+              </div>
+
+              <div class="attire-dress-block">
+                <p class="type-line attire-dress-1">GENTLEMEN: <span class="attire-value">BARONG TAGALOG</span></p>
+                <p class="type-line attire-dress-2">LADIES: <span class="attire-value">CHRISTIAN-FORMAL DRESS</span></p>
+              </div>
+
+              <div class="unplugged-block">
+                <h3 class="type-line unplugged-heading">UNPLUGGED CEREMONY</h3>
+                <p class="type-line unplugged-line unp-1">IN ACCORDANCE WITH THE REGULATIONS OF THE CHURCH,</p>
+                <p class="type-line unplugged-line unp-2">ALL MOBILE PHONES AND CAMERAS MUST BE SURRENDERED PRIOR ENTERING THE LOCALE.</p>
+                <p class="type-line unplugged-line unp-3">WE KINDLY ASK THAT YOU ENTRUST THE CAPTURING OF THESE SACRED MOMENTS</p>
+                <p class="type-line unplugged-line unp-4">TO OUR TEAM AND BE FULLY PRESENT WITH US AS WE EXCHANGE OUR VOWS.</p>
+              </div>
+            </div>
+
+            <div class="step-nav">
+              <button type="button" class="control-pill light" id="back-page-5-btn">Back</button>
+              <button type="button" class="control-pill" id="next-page-5-btn">Next</button>
+            </div>
+          </section>
+
+          <!-- Page 6: RSVP -->
+          <section class="step-view" data-step="6" aria-label="RSVP">
+            <div class="invite-sheet rsvp-sheet">
+              <img src="borders.jpeg" alt="" aria-hidden="true" class="card-border-overlay" />
+
+              <div class="invite-crest" aria-label="RB Monogram">
+                <img src="rb.jpg" alt="RB Monogram" class="invite-crest-img" />
+                <span class="invite-crest-fallback">RB</span>
+              </div>
+
+              <p class="type-line rsvp-eyebrow">BARCELLANO — AGUILAR NUPTIALS</p>
+              <h2 class="type-line rsvp-heading">RSVP</h2>
+
+              <div class="rsvp-confirm-group">
+                <p class="type-line rsvp-confirm-label">PLEASE CONFIRM YOUR ATTENDANCE VIA <span class="rsvp-channel">TELEGRAM</span></p>
+                <p class="type-line rsvp-contacts">+63 9399456517 / +63 9614447645</p>
+              </div>
+
+              <div class="rsvp-note-group">
+                <p class="type-line rsvp-note-line rsvp-n1">WHILE WE WOULD LOVE TO CELEBRATE WITH EVERYONE,</p>
+                <p class="type-line rsvp-note-line rsvp-n2">OUR GUEST LIST IS STRICTLY LIMITED TO</p>
+                <p class="type-line rsvp-note-line rsvp-n3">INVITED GUESTS ONLY. WE KINDLY REQUEST NO</p>
+                <p class="type-line rsvp-note-line rsvp-n4">PLUS-ONES OR UNLISTED COMPANIONS.</p>
+              </div>
+            </div>
+
+            <div class="step-nav">
+              <button type="button" class="control-pill light" id="back-page-6-btn">Back</button>
+              <button type="button" class="control-pill" id="next-page-6-btn">Next</button>
+            </div>
+          </section>
+
+          <!-- Page 7: Closing Monogram & Date -->
+          <section class="step-view" data-step="7" aria-label="Closing Monogram and Date">
+            <div class="invite-sheet closing-sheet">
+              <img src="borders.jpeg" alt="" aria-hidden="true" class="card-border-overlay" />
+
+              <div class="invite-crest" aria-label="RB Monogram">
+                <img src="rb.jpg" alt="RB Monogram" class="invite-crest-img" />
+                <span class="invite-crest-fallback">RB</span>
+              </div>
+
+              <div class="type-line closing-date">02.23.2027</div>
+            </div>
+
+            <div class="step-nav">
+              <button type="button" class="control-pill light" id="back-page-7-btn">Back</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="seal-button" id="seal-btn" aria-label="Open curtains">
+      <img src="seal.png" alt="RB Wax Seal" class="seal-img" id="seal-img" />
+      <span class="seal-fallback">RB</span>
+    </button>
+
+    <div class="bottom-controls">
+      <button type="button" class="control-pill" id="toggle-spin-btn">Pause Vinyl</button>
+      <button type="button" class="control-pill" id="toggle-mute-btn">Mute</button>
+      <button type="button" class="control-pill light" id="close-btn">Close Curtains</button>
+    </div>
+  </div>
+
+  <audio id="bg-music" preload="auto" loop>
+    <source src="weddingsong.mp3" type="audio/mpeg" />
+    <source src="music.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    (function () {
+      const stage = document.getElementById("curtain-stage");
+      const sealBtn = document.getElementById("seal-btn");
+      const sealImg = document.getElementById("seal-img");
+      const borderImgs = Array.from(document.querySelectorAll(".card-border-overlay"));
+      const crestImgs = Array.from(document.querySelectorAll(".invite-crest-img"));
+      const venueImgs = Array.from(document.querySelectorAll(".venue-img"));
+      const bookPage = document.getElementById("book-page");
+      const vinylDisc = document.getElementById("vinyl-disc");
+      const toggleSpinBtn = document.getElementById("toggle-spin-btn");
+      const toggleMuteBtn = document.getElementById("toggle-mute-btn");
+      const closeBtn = document.getElementById("close-btn");
+      const bgMusic = document.getElementById("bg-music");
+
+      const stepViews = Array.from(document.querySelectorAll(".step-view"));
+      const nextPage1Btn = document.getElementById("next-page-1-btn");
+      const backPage2Btn = document.getElementById("back-page-2-btn");
+      const nextPage2Btn = document.getElementById("next-page-2-btn");
+      const backPage3Btn = document.getElementById("back-page-3-btn");
+      const nextPage3Btn = document.getElementById("next-page-3-btn");
+      const backPage4Btn = document.getElementById("back-page-4-btn");
+      const nextPage4Btn = document.getElementById("next-page-4-btn");
+      const backPage5Btn = document.getElementById("back-page-5-btn");
+      const nextPage5Btn = document.getElementById("next-page-5-btn");
+      const backPage6Btn = document.getElementById("back-page-6-btn");
+      const nextPage6Btn = document.getElementById("next-page-6-btn");
+      const backPage7Btn = document.getElementById("back-page-7-btn");
+
+      let activeStep = 1;
+      let vinylPaused = false;
+      let isTurning = false;
+
+      borderImgs.forEach((img) => {
+        img.addEventListener("error", () => {
+          img.classList.add("is-hidden");
+        });
+      });
+
+      sealImg.addEventListener("error", () => {
+        sealBtn.classList.add("use-fallback");
+      });
+
+      crestImgs.forEach((img) => {
+        img.addEventListener("error", () => {
+          if (img.parentElement) {
+            img.parentElement.classList.add("use-fallback");
+          }
+        });
+      });
+
+      venueImgs.forEach((img) => {
+        img.addEventListener("error", () => {
+          if (img.parentElement) {
+            img.parentElement.classList.add("use-fallback");
+          }
+        });
+      });
+
+      function syncSpinState() {
+        vinylDisc.classList.toggle("paused", vinylPaused);
+        toggleSpinBtn.textContent = vinylPaused ? "Spin Vinyl" : "Pause Vinyl";
+      }
+
+      function triggerStepTyping(viewEl) {
+        viewEl.classList.remove("is-typing");
+        void viewEl.offsetWidth;
+        requestAnimationFrame(() => {
+          viewEl.classList.add("is-typing");
+        });
+      }
+
+      function setActiveStep(stepNum) {
+        activeStep = stepNum;
+        stepViews.forEach((view) => {
+          const isTarget = Number(view.getAttribute("data-step")) === stepNum;
+          view.classList.toggle("is-active", isTarget);
+          if (isTarget && stepNum >= 2) {
+            triggerStepTyping(view);
+          } else {
+            view.classList.remove("is-typing");
+          }
+        });
+      }
+
+      function clearFlipClasses() {
+        bookPage.classList.remove(
+          "flip-out-next",
+          "flip-in-prep-next",
+          "flip-out-prev",
+          "flip-in-prep-prev",
+          "flip-in-go"
+        );
+      }
+
+      function flipToStep(stepNum, direction) {
+        if (isTurning || stepNum === activeStep) return;
+        isTurning = true;
+
+        const isForward = direction === "forward";
+        const outClass = isForward ? "flip-out-next" : "flip-out-prev";
+        const prepClass = isForward ? "flip-in-prep-next" : "flip-in-prep-prev";
+
+        clearFlipClasses();
+        requestAnimationFrame(() => {
+          bookPage.classList.add(outClass);
+        });
+
+        window.setTimeout(() => {
+          setActiveStep(stepNum);
+          clearFlipClasses();
+          bookPage.classList.add(prepClass);
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              bookPage.classList.remove(prepClass);
+              bookPage.classList.add("flip-in-go");
+            });
+          });
+        }, 950);
+
+        window.setTimeout(() => {
+          clearFlipClasses();
+          isTurning = false;
+        }, 2220);
+      }
+
+      function startAudioIfOpen() {
+        if (!stage.classList.contains("is-open") || bgMusic.muted) return;
+        bgMusic.loop = true;
+        const playPromise = bgMusic.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
+        }
+      }
+
+      bgMusic.addEventListener("canplay", startAudioIfOpen);
+
+      function openCurtains() {
+        stage.classList.add("is-open");
+        vinylPaused = false;
+        syncSpinState();
+        setActiveStep(1);
+
+        bgMusic.loop = true;
+        bgMusic.currentTime = 0;
+        startAudioIfOpen();
+      }
+
+      function closeCurtains() {
+        stage.classList.remove("is-open");
+        stepViews.forEach((view) => view.classList.remove("is-typing"));
+        bgMusic.pause();
+        bgMusic.currentTime = 0;
+      }
+
+      sealBtn.addEventListener("click", openCurtains);
+      nextPage1Btn.addEventListener("click", () => flipToStep(2, "forward"));
+      backPage2Btn.addEventListener("click", () => flipToStep(1, "backward"));
+      nextPage2Btn.addEventListener("click", () => flipToStep(3, "forward"));
+      backPage3Btn.addEventListener("click", () => flipToStep(2, "backward"));
+      nextPage3Btn.addEventListener("click", () => flipToStep(4, "forward"));
+      backPage4Btn.addEventListener("click", () => flipToStep(3, "backward"));
+      nextPage4Btn.addEventListener("click", () => flipToStep(5, "forward"));
+      backPage5Btn.addEventListener("click", () => flipToStep(4, "backward"));
+      nextPage5Btn.addEventListener("click", () => flipToStep(6, "forward"));
+      backPage6Btn.addEventListener("click", () => flipToStep(5, "backward"));
+      nextPage6Btn.addEventListener("click", () => flipToStep(7, "forward"));
+      backPage7Btn.addEventListener("click", () => flipToStep(6, "backward"));
+
+      toggleSpinBtn.addEventListener("click", () => {
+        vinylPaused = !vinylPaused;
+        syncSpinState();
+      });
+
+      toggleMuteBtn.addEventListener("click", () => {
+        bgMusic.muted = !bgMusic.muted;
+        toggleMuteBtn.textContent = bgMusic.muted ? "Unmute" : "Mute";
+        if (!bgMusic.muted && bgMusic.paused && stage.classList.contains("is-open")) {
+          startAudioIfOpen();
+        }
+      });
+
+      closeBtn.addEventListener("click", closeCurtains);
+    })();
+  </script>
+</body>
+</html>
